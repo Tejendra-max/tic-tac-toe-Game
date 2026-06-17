@@ -1,0 +1,403 @@
+/* ============================================================
+   RESET & ROOT
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0d0d0d;
+  --surface: #161616;
+  --border: #2a2a2a;
+  --x-color: #ff4d4d;
+  --o-color: #3db8f5;
+  --accent: #f0e040;
+  --text: #f2f2f2;
+  --muted: #888;
+  --win-glow-x: 0 0 18px #ff4d4daa;
+  --win-glow-o: 0 0 18px #3db8f5aa;
+  --radius: 16px;
+  --cell-size: 110px;
+  --gap: 10px;
+}
+
+/* ============================================================
+   BACKGROUND GRID
+   ============================================================ */
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 30px 20px 40px;
+  max-width: 460px;
+  width: 100%;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+header {
+  text-align: center;
+}
+
+.title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3rem, 10vw, 5rem);
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: var(--text);
+}
+
+.title span {
+  color: var(--accent);
+}
+
+.subtitle {
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+/* ============================================================
+   SCOREBOARD
+   ============================================================ */
+.scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.score-card {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.score-card.active-x {
+  border-color: var(--x-color);
+  box-shadow: var(--win-glow-x);
+}
+
+.score-card.active-o {
+  border-color: var(--o-color);
+  box-shadow: var(--win-glow-o);
+}
+
+.player-symbol {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.x-symbol { color: var(--x-color); }
+.o-symbol { color: var(--o-color); }
+
+.player-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.score-value {
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1;
+}
+
+.score-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+}
+
+.score-divider span {
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.score-divider small {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   TURN BANNER
+   ============================================================ */
+.turn-banner {
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.turn-indicator {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem;
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.turn-indicator.x-turn { color: var(--x-color); }
+.turn-indicator.o-turn { color: var(--o-color); }
+
+/* ============================================================
+   BOARD
+   ============================================================ */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell-size));
+  grid-template-rows: repeat(3, var(--cell-size));
+  gap: var(--gap);
+  position: relative;
+}
+
+/* ============================================================
+   CELLS
+   ============================================================ */
+.cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.2rem;
+  user-select: none;
+  transition: border-color 0.2s, transform 0.1s, background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.cell:hover:not(.taken) {
+  border-color: #444;
+  background: #1f1f1f;
+  transform: scale(1.04);
+}
+
+.cell.taken {
+  cursor: default;
+}
+
+.cell.x-cell {
+  color: var(--x-color);
+  border-color: #3a1a1a;
+}
+
+.cell.o-cell {
+  color: var(--o-color);
+  border-color: #1a2e3a;
+}
+
+.cell.win-cell.x-cell {
+  background: #1e0d0d;
+  border-color: var(--x-color);
+  box-shadow: var(--win-glow-x);
+  animation: pulse 0.6s ease infinite alternate;
+}
+
+.cell.win-cell.o-cell {
+  background: #0d1e2a;
+  border-color: var(--o-color);
+  box-shadow: var(--win-glow-o);
+  animation: pulse 0.6s ease infinite alternate;
+}
+
+/* Pop-in animation for placed symbols */
+.cell.pop-in {
+  animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.4); opacity: 0.2; }
+  to   { transform: scale(1);   opacity: 1;   }
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.04); }
+}
+
+/* ============================================================
+   RESULT OVERLAY
+   ============================================================ */
+.result-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-overlay.show {
+  display: flex;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.result-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 40px 50px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.result-emoji {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.result-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.4rem;
+  letter-spacing: 0.1em;
+  color: var(--text);
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn-restart {
+  margin-top: 8px;
+  padding: 12px 32px;
+  background: var(--accent);
+  color: #111;
+  border: none;
+  border-radius: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.btn-restart:hover {
+  transform: scale(1.04);
+  opacity: 0.9;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-reset, .btn-clear {
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s;
+  border: 1px solid var(--border);
+}
+
+.btn-reset {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.btn-reset:hover {
+  background: #222;
+  transform: scale(1.03);
+}
+
+.btn-clear {
+  background: transparent;
+  color: var(--muted);
+}
+
+.btn-clear:hover {
+  background: #1a1a1a;
+  color: var(--text);
+  transform: scale(1.03);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 380px) {
+  :root {
+    --cell-size: 90px;
+    --gap: 8px;
+  }
+
+  .title {
+    font-size: 2.8rem;
+  }
+
+  .result-box {
+    padding: 28px 30px;
+  }
+}
